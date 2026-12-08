@@ -1,0 +1,47 @@
+# Настройки бота. Секреты (токен, владелец) лежат в .env.
+# После правки серверных параметров перезапусти бота (Ctrl+C и заново).
+
+model:
+  # Явные пути к модели и мультимодальному проектору.
+  # Если path не задан, бот поищет GGUF в dirs (см. ниже).
+  path: /home/illok/Downloads/qwen3-vl-8b/Qwen3-VL-8B-Instruct-Q4_K_M.gguf
+  mmproj: /home/illok/Downloads/qwen3-vl-8b/mmproj-F16.gguf
+
+  # Авто-поиск, если path/mmproj пустые. prefer — подстрока имени файла.
+  dirs:
+    - /home/illok/Downloads
+  prefer: Qwen3-VL-8B-Instruct-Q4_K_M
+
+server:
+  host: 127.0.0.1
+  port: 9933
+  ctx_size: 8192          # при нехватке VRAM уменьши до 4096
+  n_gpu_layers: 999       # 999 = все слои на GPU; 0 = только CPU
+  threads: 8
+  parallel: 1
+  flash_attn: "on"        # on | off | auto
+  cache_type_k: q8_0      # q8_0 экономит VRAM; f16 — качественнее
+  cache_type_v: q8_0
+  mmproj_offload: true    # false = Vision-проектор на CPU (экономит VRAM)
+  image_max_tokens: 1024  # сколько токенов максимум тратить на одну картинку
+  jinja: true
+  reasoning: "off"        # off | on | auto
+  start_timeout: 300
+  extra_args: []          # произвольные флаги llama-server, например ["--no-mmap"]
+
+bot:
+  trigger: posts          # posts | mentions | all | random
+  chance: 0.3             # вероятность ответа для trigger: random (0..1)
+  cooldown_sec: 3         # пауза между ответами в одном чате
+  duplicate_window_sec: 600  # не отвечать на точный повтор текста от того же автора, сек
+  history_depth: 6        # сколько последних сообщений давать модели как контекст
+  max_tokens: 160
+  temperature: 0.6
+  top_p: 0.9
+  top_k: 40
+  repeat_penalty: 1.1
+  request_timeout_sec: 300
+  max_images: 3           # сколько картинок из альбома отправлять модели
+  image_max_side: 1280    # ресайз картинок перед отправкой модели
+  max_text_chars: 1500    # обрезка одного сообщения в истории
+  allowed_chats: []       # пусто = все чаты; иначе список chat_id

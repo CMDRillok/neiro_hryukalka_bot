@@ -1,0 +1,14 @@
+[Unit]
+Description=Telegram-бот для чата канала (локальная Qwen3-VL)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/hryukalka_bot
+ExecStart=%h/projects/hryukalka_bot/.venv/bin/hryukalka
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
