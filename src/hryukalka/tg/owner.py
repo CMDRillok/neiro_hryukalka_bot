@@ -33,8 +33,7 @@ def build_owner_router(app: App) -> Router:
         username = app.bot_username
         text = (
             "Привет! Я отвечаю на посты в чате канала.\n\n"
-            f"Добавь меня (@{username}) в привязанный чат канала (обсуждение) "
-            "и выключи privacy mode в @BotFather, иначе я не увижу сообщения.\n\n"
+            f"Добавь меня (@{username}) в привязанный чат канала (обсуждение).\n\n"
             "Автор: @CMDRillok — https://t.me/CMDRillok\n"
             "Исходный код: https://github.com/CMDRillok/neiro_hryukalka_bot"
         )
