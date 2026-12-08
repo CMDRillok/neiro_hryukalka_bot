@@ -16,7 +16,7 @@ from ..app import App
 from ..dedup import normalize_text
 from ..media import collect_images, has_image, media_key
 from ..prompts import BEHAVIOR_RULES
-from ..render import split_text, strip_interjections, to_html
+from ..render import split_text, strip_asides, strip_interjections, to_html
 
 logger = logging.getLogger(__name__)
 
@@ -308,7 +308,7 @@ def build_channel_router(app: App) -> Router:
                 with contextlib.suppress(asyncio.CancelledError):
                     await typing
 
-        answer = strip_interjections(answer.strip())
+        answer = strip_asides(strip_interjections(answer.strip()))
         if not answer:
             logger.warning("Модель вернула пустой ответ в чате %s", chat_id)
             return
@@ -321,7 +321,7 @@ def build_channel_router(app: App) -> Router:
             app.bot_username,
             answer,
         )
-        await app.db.trim(chat_id)
+        await app.db.trim(chat_id, keep=config.bot.history_depth)
         app.last_reply[chat_id] = time.monotonic()
 
     async def _keep_typing(chat_id: int) -> None:

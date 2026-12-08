@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hryukalka.render import strip_interjections
+from hryukalka.render import strip_asides, strip_interjections
 
 
 def test_strips_interjections() -> None:
@@ -21,3 +21,17 @@ def test_collapses_spaces_and_empty_quotes() -> None:
 def test_keeps_similar_words() -> None:
     assert strip_interjections("Хаха! Наука!") == "Хаха! Наука!"
     assert strip_interjections("Это не «На», а предлог.") == "Это не «На», а предлог."
+
+
+def test_keeps_code_indentation() -> None:
+    text = "```python\ndef f():\n    return 1\n```"
+    assert strip_interjections(text) == text
+    assert strip_asides(text) == text
+
+
+def test_strips_ps_asides() -> None:
+    assert strip_asides("Текст ответа.\n*(P.S. Это не рифф.)*") == "Текст ответа."
+    assert strip_asides("Ответ.\nP.S. Ещё шутка.") == "Ответ."
+    assert strip_asides("Ответ. (P.S. в скобках)") == "Ответ."
+    assert strip_asides("Ответ.\nPS: заметка") == "Ответ."
+    assert strip_asides("Обычный текст без приписок.") == "Обычный текст без приписок."

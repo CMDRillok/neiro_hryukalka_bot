@@ -8,15 +8,26 @@ import re
 TELEGRAM_LIMIT = 4096
 
 _INTERJECTION_RE = re.compile(r"(?<!\w)(?:На|Ha|Ха)\s*!", re.IGNORECASE)
+_ASIDE_RE = re.compile(
+    r"[ \t]*[\(\*]*[ \t]*(?:P\.\s*S\.|P\.\s*S[:)]|PS[:.]|Post Scriptum)[ \t]*[^\n]*",
+    re.IGNORECASE,
+)
 
 
 def strip_interjections(text: str) -> str:
     """Убирает фирменные восклицания «На!», «Ha!» и «Ха!» из ответа модели."""
     cleaned = _INTERJECTION_RE.sub("", text)
     cleaned = re.sub(r"«\s*»", "", cleaned)
-    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"(?<=\S)[ \t]{2,}", " ", cleaned)
     cleaned = re.sub(r"[ \t]+([,.!?;:])", r"\1", cleaned)
-    cleaned = re.sub(r"(?m)^[ \t]+", "", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned.strip()
+
+
+def strip_asides(text: str) -> str:
+    """Убирает P.S. и примечания в скобках в конце ответа модели."""
+    cleaned = _ASIDE_RE.sub("", text)
+    cleaned = re.sub(r"(?m)^[ \t]+$", "", cleaned)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
     return cleaned.strip()
 
