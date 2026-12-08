@@ -16,7 +16,7 @@ from ..app import App
 from ..dedup import normalize_text
 from ..media import collect_images, has_image, media_key
 from ..prompts import BEHAVIOR_RULES
-from ..render import split_text, to_html
+from ..render import split_text, strip_interjections, to_html
 
 logger = logging.getLogger(__name__)
 
@@ -308,7 +308,7 @@ def build_channel_router(app: App) -> Router:
                 with contextlib.suppress(asyncio.CancelledError):
                     await typing
 
-        answer = answer.strip()
+        answer = strip_interjections(answer.strip())
         if not answer:
             logger.warning("Модель вернула пустой ответ в чате %s", chat_id)
             return

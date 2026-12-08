@@ -7,6 +7,19 @@ import re
 
 TELEGRAM_LIMIT = 4096
 
+_INTERJECTION_RE = re.compile(r"(?<!\w)(?:На|Ha|Ха)\s*!", re.IGNORECASE)
+
+
+def strip_interjections(text: str) -> str:
+    """Убирает фирменные восклицания «На!», «Ha!» и «Ха!» из ответа модели."""
+    cleaned = _INTERJECTION_RE.sub("", text)
+    cleaned = re.sub(r"«\s*»", "", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"[ \t]+([,.!?;:])", r"\1", cleaned)
+    cleaned = re.sub(r"(?m)^[ \t]+", "", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned.strip()
+
 
 def to_html(text: str) -> str:
     """Экранирует текст и аккуратно включает базовый Markdown."""
